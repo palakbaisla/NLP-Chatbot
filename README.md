@@ -1,51 +1,51 @@
-NLP Chatbot README
- · MD
-NLP Chatbot
+# NLP Chatbot (Greetbot)
 
-An intent-based chatbot built with Python and classical NLP. It reads a user's message, predicts the intent behind it with a trained machine learning model, and replies with a matching response defined in intents.json.
+A small intent-based chatbot built with Streamlit and classic machine-learning tools. It classifies each message into one of the intents in `intents.json`, then displays a randomly selected response for that intent. It is a learning project, not a generative AI assistant.
 
-How it works
-Intents: intents.json defines each intent with example user phrases and possible responses.
-Training: the example phrases are converted to numerical features with a text vectorizer, and a classifier is trained to map a phrase to its intent.
-Saved artifacts: the trained vectorizer and model are saved as vectorizer.pkl and model.pkl.
-Chat: at runtime, the user's message is vectorized, the model predicts the intent, and the app returns a response for that intent.
-<!-- Edit the steps above if your pipeline differs (for example, if you use a different vectorizer, classifier or a fallback for low-confidence predictions). -->
-Project structure
-.
-├── .devcontainer/       # Dev container configuration
-├── app.py               # Chat application / user interface
-├── chatbot_model.py     # Model training and prediction logic
-├── intents.json         # Intents: patterns and responses
-├── model.pkl            # Trained intent classifier
-├── vectorizer.pkl       # Fitted text vectorizer
-├── requirements.txt     # Python dependencies
-└── .gitignore
-Tech stack
+![Chatbot processing flow](docs/overview.svg)
 
-Python, scikit-learn, NLP (text vectorization and classification)
+## How it works
 
+1. `intents.json` provides example phrases and response options for each intent.
+2. `CountVectorizer` turns the message into word-count features.
+3. A `LogisticRegression` classifier predicts an intent tag.
+4. The app chooses one of that intent's responses and displays it in the chat.
 
-Getting started
-bash
-# Clone the repository
+The included data covers greetings, goodbyes, thanks, name, and help. Since the model only knows these examples and has no conversation memory, it may give an unexpected reply to unfamiliar messages.
+
+## Run locally
+
+Requires Python 3. Install dependencies and start Streamlit:
+
+```bash
 git clone https://github.com/palakbaisla/NLP-Chatbot.git
 cd NLP-Chatbot
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
 
-# Install dependencies
-pip install -r requirements.txt
+Open the local URL printed by Streamlit (usually `http://localhost:8501`).
 
-# Run the app
+## Retrain the model
 
-Customizing the chatbot
+The repository includes `model.pkl` and `vectorizer.pkl`. To regenerate them from the examples in `intents.json`, run:
 
-To teach the bot new topics, add an entry to intents.json with example phrases and responses, then retrain the model with chatbot_model.py so that model.pkl and vectorizer.pkl are regenerated.
+```bash
+python chatbot_model.py
+```
 
+Add examples and response options under an intent in `intents.json` before retraining. Keep the tags consistent and make sure each intent has at least one pattern and response.
 
-Possible improvements
-Add a fallback reply when the model's confidence is low
-Replace TF-IDF features with sentence embeddings (for example SBERT) for better handling of paraphrases
-Add conversation context so the bot can handle follow-up questions
-Evaluate accuracy on a held-out test set and report it here
-Author
+## Project files
 
-Palak Baisla: GitHub · LinkedIn
+| File | Purpose |
+| --- | --- |
+| `app.py` | Streamlit chat interface and prediction flow |
+| `chatbot_model.py` | Trains and saves the vectorizer and classifier |
+| `intents.json` | Intent tags, example phrases, and responses |
+| `vectorizer.pkl`, `model.pkl` | Pre-trained model artifacts |
+| `requirements.txt` | Python dependencies |
+
+## Technology
+
+Python, Streamlit, scikit-learn, `CountVectorizer`, and logistic regression.
